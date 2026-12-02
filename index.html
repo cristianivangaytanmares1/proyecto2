@@ -1,0 +1,951 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10101a">
+    <meta name="description" content="STUDYFLOW - Organiza tus tareas, materias, notas y actividades escolares.">
+    <title>STUDYFLOW | Organizador académico</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        :root {
+            --bg: #10101a;
+            --panel: #191927;
+            --panel-light: #202033;
+            --border: #303047;
+            --text: #f4f3ff;
+            --muted: #a09fb8;
+            --purple: #9475ff;
+            --purple-dark: #7654e8;
+            --green: #42d6a0;
+            --danger: #ff647c;
+            --yellow: #ffc86b;
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        [hidden] { display: none !important; }
+        .app-layout { min-height: 100vh; }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 20;
+            width: 250px;
+            padding: 26px 18px;
+            background: #151522;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 10px 30px;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--purple);
+            color: white;
+        }
+
+        .nav-label {
+            margin: 12px 10px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-menu { display: grid; gap: 7px; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            width: 100%;
+            padding: 13px 14px;
+            color: var(--muted);
+            background: transparent;
+            border: 0;
+            border-radius: 11px;
+            text-align: left;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background: rgba(148,117,255,.16);
+        }
+
+        .nav-link.active { box-shadow: inset 3px 0 var(--purple); }
+        .nav-icon { width: 22px; text-align: center; font-size: 18px; }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 15px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .sidebar-bottom p { margin: 5px 0; color: var(--muted); font-size: 12px; }
+
+        .main-area {
+            min-height: 100vh;
+            margin-left: 250px;
+            padding: 0 34px 40px;
+        }
+
+        .topbar {
+            min-height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-left, .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .topbar h2 { margin: 0; font-size: 17px; }
+        .topbar-right { color: var(--muted); font-size: 13px; }
+        .install-button, .notification-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 12px; color:white; background:var(--panel); border:1px solid var(--border); border-radius:10px; font-weight:700; cursor:pointer; }
+        .install-button[hidden] { display:none !important; }
+        .notification-button { width:38px; height:38px; padding:0; font-size:18px; }
+        .topbar-right { flex-wrap:wrap; }
+
+        .top-avatar, .avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--purple);
+            color: white;
+            font-weight: 800;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 11px;
+        }
+
+        .page-section { display: none; padding-top: 30px; }
+        .page-section.active { display: block; }
+
+        .welcome-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .welcome-tag {
+            color: var(--purple);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+        }
+
+        h1 { margin: 8px 0; font-size: clamp(25px, 4vw, 34px); }
+        .welcome-section p, .muted { color: var(--muted); }
+
+        .primary-button, .secondary-button {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .primary-button { background: var(--purple); color: white; }
+        .primary-button:hover { background: var(--purple-dark); transform: translateY(-1px); }
+        .secondary-button { background: var(--panel-light); color: white; border: 1px solid var(--border); }
+        .danger-action { color: var(--danger) !important; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card, .panel, .feature-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .stat-card { padding: 20px; }
+        .stat-card p { margin: 0; color: var(--muted); font-size: 13px; }
+        .stat-card strong { display: block; margin-top: 12px; font-size: 30px; }
+        .stat-icon { font-size: 21px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+            gap: 18px;
+        }
+
+        .panel { padding: 22px; min-width: 0; }
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading h2, .panel-heading h3 { margin: 0; }
+        .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+        .task-list { display: grid; gap: 10px; }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .task-record-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .task-check { accent-color: var(--purple); width: 17px; height: 17px; }
+        .task-details { display: grid; gap: 4px; min-width: 0; }
+        .task-details strong { overflow-wrap: anywhere; }
+        .task-details small { color: var(--muted); }
+
+        .priority {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            background: rgba(255,255,255,.08);
+        }
+
+        .priority.high { color: var(--danger); background: rgba(255,100,124,.12); }
+        .priority.medium { color: var(--yellow); background: rgba(255,200,107,.12); }
+        .priority.low { color: var(--green); background: rgba(66,214,160,.12); }
+
+        .empty-message { padding: 22px 10px; color: var(--muted); text-align: center; }
+
+        .date-widget {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            margin-bottom: 17px;
+            border-radius: 13px;
+            background: rgba(148,117,255,.12);
+        }
+
+        .date-number { font-size: 38px; font-weight: 800; }
+        .date-widget p { margin: 3px 0; color: var(--muted); }
+
+        .progress-area { margin-top: 22px; }
+        .progress-track {
+            height: 9px;
+            overflow: hidden;
+            background: #303047;
+            border-radius: 20px;
+        }
+
+        .progress-fill { height: 100%; width: 0; background: var(--purple); border-radius: inherit; }
+        .progress-legend { display: flex; justify-content: space-between; margin-top: 12px; color: var(--muted); font-size: 12px; }
+        .circle-value { fill: none; stroke: var(--purple); stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+        .circle-bg { fill: none; stroke: #303047; stroke-width: 10; }
+        .circle-text { fill: white; font-size: 20px; font-weight: 800; }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h1 { margin: 0; }
+        .section-heading p { margin: 7px 0 0; color: var(--muted); }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+        .field-control, input, select, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            color: var(--text);
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus { border-color: var(--purple); }
+        select option { background: var(--panel); }
+        .toolbar input { flex: 1; min-width: 180px; }
+        .toolbar select { width: auto; min-width: 150px; }
+
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .filter-bar button { padding: 8px 13px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 9px; }
+        .filter-bar button.active { color: white; background: rgba(148,117,255,.2); border-color: var(--purple); }
+
+        #allTasksList, #subjectsList, #notesList { display: grid; gap: 13px; }
+        .small-action { padding: 7px 10px; color: var(--purple); background: transparent; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
+        .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+        .subject-card, .note-card { padding: 20px; }
+        .subject-card h3, .note-card h3 { margin: 8px 0; }
+        .subject-card p, .note-card p { color: var(--muted); overflow-wrap: anywhere; }
+        .subject-color { display: inline-block; width: 13px; height: 13px; border-radius: 50%; }
+
+        .calendar-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .calendar-toolbar h2 { text-transform: capitalize; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+        .calendar-weekday { padding: 8px 0; color: var(--muted); text-align: center; font-size: 12px; }
+        .calendar-day {
+            min-height: 85px;
+            padding: 8px;
+            color: white;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            text-align: left;
+        }
+
+        .calendar-day.today { border-color: var(--purple); background: rgba(148,117,255,.14); }
+        .calendar-day.blank { background: transparent; border: 0; }
+        .calendar-marker { display: block; margin-top: 8px; color: var(--green); font-size: 10px; }
+        .selected-day-events { margin-top: 22px; }
+        .event-record { display: flex; justify-content: space-between; gap: 15px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .event-record p, .event-record small { color: var(--muted); }
+
+        .profile-form { max-width: 600px; display: grid; gap: 11px; }
+        .profile-avatar-large { width: 75px; height: 75px; display: grid; place-items: center; border-radius: 50%; background: var(--purple); font-size: 30px; font-weight: 800; margin-bottom: 10px; }
+        label { color: var(--muted); font-size: 13px; }
+        textarea { resize: vertical; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(0,0,0,.72);
+        }
+
+        .modal-overlay.show { display: flex; }
+        .modal {
+            width: min(100%, 520px);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+        }
+
+        .modal-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-heading h2 { margin: 6px 0 0; }
+        .close-modal { color: white; background: transparent; border: 0; font-size: 27px; }
+        .modal form { display: grid; gap: 10px; }
+        .submit-button { margin-top: 10px; }
+
+        .connection { display: flex; align-items: center; gap: 7px; }
+        .status-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+
+        .mobile-nav { display: none; }
+
+        @media (max-width: 1050px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+                box-shadow: 15px 0 40px rgba(0,0,0,.3);
+            }
+
+            .sidebar.open { transform: translateX(0); }
+            .main-area { margin-left: 0; padding: 0 17px 100px; }
+            .topbar { min-height: 70px; }
+            .menu-toggle { display: block; }
+            .welcome-section { align-items: flex-start; flex-direction: column; }
+            .welcome-section .primary-button { width: 100%; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 15px; }
+            .stat-card strong { font-size: 25px; }
+            .panel { padding: 16px; }
+            .task-item { flex-wrap: wrap; }
+            .calendar-grid { gap: 3px; }
+            .calendar-day { min-height: 65px; padding: 5px; font-size: 12px; }
+            .calendar-marker { font-size: 9px; }
+            .mobile-nav {
+                position: fixed;
+                inset: auto 0 0;
+                z-index: 15;
+                display: flex;
+                justify-content: space-around;
+                padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+                background: #171725;
+                border-top: 1px solid var(--border);
+            }
+
+            .mobile-nav button {
+                display: grid;
+                justify-items: center;
+                gap: 3px;
+                color: var(--muted);
+                background: transparent;
+                border: 0;
+                font-size: 10px;
+            }
+
+            .mobile-nav button.active { color: var(--purple); }
+            .mobile-nav span { font-size: 19px; }
+            .topbar-right .connection { display: none; }
+        }
+
+        @media (max-width: 390px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .stat-card strong { font-size: 22px; }
+            .calendar-day { min-height: 53px; }
+            .calendar-marker { display: none; }
+        }
+
+        /* Ajustes finales para que los controles del encabezado no se corten en móviles. */
+        .topbar, .topbar-left, .topbar-right { min-width:0; }
+        .topbar-right { flex-wrap:nowrap; }
+        .install-button { max-width:100%; flex:0 1 auto; }
+        .notification-button { flex:0 0 38px; }
+
+        @media (max-width:600px) {
+            .topbar {
+                min-height:0;
+                height:auto;
+                padding-top:10px;
+                padding-bottom:10px;
+                display:flex;
+                flex-wrap:wrap;
+                align-items:center;
+                gap:8px;
+            }
+            .topbar-left {
+                flex:1 1 100%;
+                width:100%;
+                min-width:0;
+                gap:10px;
+            }
+            .topbar-left h2 {
+                min-width:0;
+                overflow:hidden;
+                text-overflow:ellipsis;
+                white-space:nowrap;
+            }
+            .topbar-right {
+                flex:1 1 100%;
+                width:100%;
+                justify-content:flex-end;
+                flex-wrap:nowrap;
+                gap:8px;
+            }
+            .topbar-right .connection { display:none; }
+            .install-button {
+                min-width:0;
+                padding:8px 10px;
+                font-size:11px;
+                line-height:1.15;
+                white-space:nowrap;
+            }
+            .notification-button {
+                width:36px;
+                min-width:36px;
+                height:36px;
+                flex:0 0 36px;
+            }
+            .top-avatar {
+                width:36px;
+                min-width:36px;
+                height:36px;
+                flex:0 0 36px;
+            }
+        }
+        @media (max-width:360px) {
+            .topbar-right { gap:6px; }
+            .install-button { padding:7px 8px; font-size:10px; gap:5px; }
+        }
+
+    </style>
+</head>
+
+<body>
+<div class="app-layout" id="studyflowApp" hidden>
+
+    <!-- MENÚ LATERAL -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="brand-mark">S</span>
+            <span>STUDYFLOW</span>
+        </div>
+
+        <div class="nav-label">Menú principal</div>
+
+        <nav class="nav-menu">
+            <a href="#inicio" class="nav-link active" data-page="inicio">
+                <span class="nav-icon">⌂</span> Inicio
+            </a>
+            <a href="#tareas" class="nav-link" data-page="tareas">
+                <span class="nav-icon">✓</span> Mis tareas
+            </a>
+            <a href="#calendario" class="nav-link" data-page="calendario">
+                <span class="nav-icon">▦</span> Calendario
+            </a>
+            <a href="#materias" class="nav-link" data-page="materias">
+                <span class="nav-icon">▤</span> Mis materias
+            </a>
+            <a href="#notas" class="nav-link" data-page="notas">
+                <span class="nav-icon">✎</span> Mis notas
+            </a>
+            <a href="#estadisticas" class="nav-link" data-page="estadisticas">
+                <span class="nav-icon">▥</span> Estadísticas
+            </a>
+            <a href="#perfil" class="nav-link" data-page="perfil">
+                <span class="nav-icon">◎</span> Mi perfil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <strong>STUDYFLOW</strong>
+            <p>Organiza tu tiempo. Alcanza tus metas.</p>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+                <h2 id="breadcrumbTitle">Inicio</h2>
+            </div>
+
+            <div class="topbar-right">
+                <span class="connection">
+                    <span class="status-dot"></span>
+                    <span id="connectionText">En línea</span>
+                </span>
+                <button class="notification-button" type="button" aria-label="Ver notificaciones" title="Actividades próximas">🔔</button>
+                <button id="installButton" class="install-button" type="button" hidden>
+                    <span aria-hidden="true">↓</span> Instalar STUDYFLOW
+                </button>
+                <span class="top-avatar">E</span>
+            </div>
+        </header>
+
+        <!-- INICIO -->
+        <section class="page-section active" id="page-inicio">
+            <div class="welcome-section">
+                <div>
+                    <span class="welcome-tag">TU ESPACIO ACADÉMICO</span>
+                    <h1>¡Bienvenido a STUDYFLOW!</h1>
+                    <p>Organiza tus actividades y mantén el control de tus estudios.</p>
+                </div>
+                <button class="primary-button" id="addTaskButton">＋ Nueva tarea</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-icon">📚</span>
+                    <p>Tareas pendientes</p>
+                    <strong id="statPending">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">✓</span>
+                    <p>Tareas completadas</p>
+                    <strong id="statCompleted">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">⌛</span>
+                    <p>Por completar</p>
+                    <strong id="pendingCount">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">⚡</span>
+                    <p>Productividad</p>
+                    <strong id="productivityValue">0%</strong>
+                </article>
+            </div>
+
+            <div class="dashboard-grid">
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Mis tareas recientes</h2>
+                            <p>Estas son tus actividades más recientes.</p>
+                        </div>
+                        <button class="secondary-button" id="addTaskButton2">＋ Agregar</button>
+                    </div>
+                    <div class="task-list" id="dashboardTasks">
+                        <p class="empty-message">Cargando tareas...</p>
+                    </div>
+                    <div style="margin-top:16px">
+                        <button class="secondary-button" data-page="tareas">Ver todas las tareas</button>
+                    </div>
+                </section>
+
+                <section class="panel" id="studyTipPanel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Consejo para estudiar</h2>
+                            <p>Contenido obtenido desde una API externa.</p>
+                        </div>
+                        <button class="secondary-button" id="refreshStudyTip" type="button">Nuevo consejo</button>
+                    </div>
+                    <p id="studyTipText" aria-live="polite">Presiona “Nuevo consejo” para consultar uno.</p>
+                    <small id="studyTipStatus" class="muted">Requiere conexión para consultar consejos nuevos.</small>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Resumen de hoy</h2>
+                            <p>Tu actividad diaria.</p>
+                        </div>
+                    </div>
+
+                    <div class="date-widget">
+                        <div class="date-number" id="currentDate">--</div>
+                        <div>
+                            <strong id="dayName">HOY</strong>
+                            <p id="monthName">MES</p>
+                        </div>
+                    </div>
+
+                    <div class="progress-area">
+                        <h3>Progreso de tareas</h3>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressBar"></div>
+                        </div>
+                        <div class="progress-legend">
+                            <div>Completadas: <strong>0</strong></div>
+                            <div>Pendientes: <strong>0</strong></div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:center;margin-top:20px">
+                        <svg width="150" height="150" viewBox="0 0 150 150" aria-label="Progreso de tareas">
+                            <circle class="circle-bg" cx="75" cy="75" r="65"></circle>
+                            <circle class="circle-value" cx="75" cy="75" r="65"></circle>
+                            <text class="circle-text" x="75" y="81" text-anchor="middle">0%</text>
+                        </svg>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- TAREAS -->
+        <section class="page-section" id="page-tareas">
+            <div class="section-heading">
+                <div>
+                    <h1>Mis tareas</h1>
+                    <p>Administra, busca y organiza tus actividades.</p>
+                </div>
+                <button class="primary-button" id="addTaskButtonPage">＋ Nueva tarea</button>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="taskSearch" placeholder="Buscar tarea o materia...">
+                <select id="taskSort" aria-label="Ordenar tareas">
+                    <option value="recent">Más recientes</option>
+                    <option value="date">Fecha de entrega</option>
+                    <option value="priority">Prioridad</option>
+                </select>
+            </div>
+
+            <div class="filter-bar">
+                <button class="active" data-filter="all">Todas</button>
+                <button data-filter="pending">Pendientes</button>
+                <button data-filter="completed">Completadas</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Lista de tareas</h3>
+                    <span class="muted" id="taskResultsCount">0 tareas</span>
+                </div>
+                <div id="allTasksList">
+                    <p class="empty-message">Cargando tareas...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CALENDARIO -->
+        <section class="page-section" id="page-calendario">
+            <div class="section-heading">
+                <div>
+                    <h1>Calendario</h1>
+                    <p>Consulta tus fechas de entrega y actividades.</p>
+                </div>
+            </div>
+            <div class="panel" id="calendarContent">
+                <p class="empty-message">Cargando calendario...</p>
+            </div>
+        </section>
+
+        <!-- MATERIAS -->
+        <section class="page-section" id="page-materias">
+            <div class="section-heading">
+                <div>
+                    <h1>Mis materias</h1>
+                    <p>Administra tus asignaturas, profesores y horarios.</p>
+                </div>
+                <button class="primary-button" data-action="add-subject">＋ Nueva materia</button>
+            </div>
+            <div id="subjectsList">
+                <p class="empty-message">Cargando materias...</p>
+            </div>
+        </section>
+
+        <!-- NOTAS -->
+        <section class="page-section" id="page-notas">
+            <div class="section-heading">
+                <div>
+                    <h1>Mis notas</h1>
+                    <p>Guarda tus apuntes e información importante.</p>
+                </div>
+                <button class="primary-button" data-action="add-note">＋ Nueva nota</button>
+            </div>
+            <div id="notesList">
+                <p class="empty-message">Cargando notas...</p>
+            </div>
+        </section>
+
+        <!-- ESTADÍSTICAS -->
+        <section class="page-section" id="page-estadisticas">
+            <div class="section-heading">
+                <div>
+                    <h1>Estadísticas</h1>
+                    <p>Consulta tu avance académico.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-icon">📋</span>
+                    <p>Total de tareas</p>
+                    <strong id="totalTasksStat">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">✓</span>
+                    <p>Completadas</p>
+                    <strong id="completedTasksStat">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">⌛</span>
+                    <p>Pendientes</p>
+                    <strong id="pendingTasksStat">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">⚡</span>
+                    <p>Productividad</p>
+                    <strong id="statisticsProductivity">0%</strong>
+                </article>
+            </div>
+
+            <div class="panel">
+                <h2>Tu progreso</h2>
+                <p class="muted">El porcentaje se calcula con base en las tareas completadas.</p>
+                <div class="progress-track">
+                    <div class="progress-fill" id="statisticsProgressBar"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERFIL -->
+        <section class="page-section" id="page-perfil">
+            <div class="section-heading">
+                <div>
+                    <h1>Mi perfil</h1>
+                    <p>Personaliza tu información académica.</p>
+                </div>
+            </div>
+            <div class="panel">
+                <div id="profileContent">
+                    <p class="empty-message">Cargando perfil...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR PARA MÓVIL -->
+    <nav class="mobile-nav" aria-label="Navegación móvil">
+        <button class="active" data-page="inicio"><span>⌂</span>Inicio</button>
+        <button data-page="tareas"><span>✓</span>Tareas</button>
+        <button data-page="calendario"><span>▦</span>Calendario</button>
+        <button data-page="materias"><span>▤</span>Materias</button>
+        <button data-page="notas"><span>✎</span>Notas</button>
+    </nav>
+
+</div>
+
+<!-- Acceso obligatorio y sincronización con Supabase -->
+<section id="sfAuthPanel" class="sf-auth-panel sf-logged-out" aria-label="Acceso a STUDYFLOW">
+ <div class="sf-auth-brand">
+  <div class="sf-auth-logo">S</div>
+  <div><strong>STUDYFLOW</strong><span>ORGANIZA · APRENDE · AVANZA</span></div>
+ </div>
+ <div class="sf-auth-heading">
+  <span class="sf-auth-eyebrow">TU ESPACIO DE ESTUDIO</span>
+  <h1 id="sfAuthTitle">¡Qué bueno tenerte aquí!</h1>
+  <p id="sfSessionInfo">Inicia sesión para continuar organizando tus actividades.</p>
+ </div>
+ <div class="sf-auth-tabs" role="group" aria-label="Tipo de acceso">
+  <button type="button" id="sfTabSignin" class="sf-auth-tab active" aria-pressed="true">Iniciar sesión</button>
+  <button type="button" id="sfTabSignup" class="sf-auth-tab" aria-pressed="false">Crear cuenta</button>
+ </div>
+ <form id="sfAuthForm" class="sf-auth-form">
+  <label for="sfEmail">Correo electrónico</label>
+  <input id="sfEmail" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required maxlength="254">
+  <label for="sfPassword">Contraseña</label>
+  <input id="sfPassword" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres" minlength="8" required maxlength="128">
+  <p class="sf-auth-hint">Utiliza al menos 8 caracteres.</p>
+  <input id="sfAuthAction" type="hidden" value="signin">
+  <button id="sfAuthSubmit" class="sf-auth-submit" type="submit">Entrar a mi cuenta <span aria-hidden="true">→</span></button>
+  <button id="sfReset" class="sf-auth-reset" type="button">¿Olvidaste tu contraseña?</button>
+ </form>
+ <div class="sf-auth-divider"><span>STUDYFLOW</span></div>
+ <div class="sf-auth-footnote"><span class="sf-lock">🔒</span> Tus datos se guardan de forma privada en tu cuenta.</div>
+ <button id="sfSyncNow" class="sf-auth-sync" type="button" hidden>Sincronizar ahora</button>
+ <button id="sfSignOut" class="sf-auth-signout" type="button" hidden>Cerrar sesión</button>
+ <p id="sfAuthMessage" class="sf-auth-message" role="status" aria-live="polite">Conéctate para iniciar sesión o crear tu cuenta.</p>
+</section>
+
+<!-- SCRIPTS: MANTENER ESTE ORDEN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/database.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/sync.js" defer></script>
+<script src="js/auth-sync.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/enhancements.js" defer></script>
+<script src="js/install.js" defer></script>
+
+<script>
+    // Actualiza las estadísticas adicionales de la página de estadísticas.
+    // Los datos principales se siguen administrando desde app.js e IndexedDB.
+    document.addEventListener("DOMContentLoaded", () => {
+        const updateStatistics = async () => {
+            if (!window.StudyFlowDB) return;
+
+            try {
+                await StudyFlowDB.openDatabase();
+                const tasks = await StudyFlowDB.getAllTasks();
+
+                const total = tasks.length;
+                const completed = tasks.filter(task => task.completed).length;
+                const pending = total - completed;
+                const percentage = total ? Math.round(completed / total * 100) : 0;
+
+                const values = {
+                    totalTasksStat: total,
+                    completedTasksStat: completed,
+                    pendingTasksStat: pending,
+                    statisticsProductivity: percentage + "%"
+                };
+
+                Object.entries(values).forEach(([id, value]) => {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = value;
+                });
+
+                const bar = document.getElementById("statisticsProgressBar");
+                if (bar) bar.style.width = percentage + "%";
+
+                const dashboardBar = document.getElementById("progressBar");
+                if (dashboardBar) dashboardBar.style.width = percentage + "%";
+            } catch (error) {
+                console.error("No se pudieron actualizar las estadísticas:", error);
+            }
+        };
+
+        updateStatistics();
+        window.addEventListener("studyflow:data-updated", updateStatistics);
+
+        document.addEventListener("change", event => {
+            if (event.target.matches("[data-task-check]")) {
+                setTimeout(updateStatistics, 250);
+            }
+        });
+
+        document.addEventListener("submit", event => {
+            if (event.target.id === "taskEditor") {
+                setTimeout(updateStatistics, 400);
+            }
+        });
+
+        document.addEventListener("click", event => {
+            if (event.target.closest("[data-action='delete-task']")) {
+                setTimeout(updateStatistics, 400);
+            }
+        });
+    });
+
+    // Sincroniza los botones de navegación inferior y los botones internos.
+    document.addEventListener("click", event => {
+        const pageButton = event.target.closest("[data-page]");
+        if (!pageButton) return;
+
+        const page = pageButton.dataset.page;
+        document.querySelectorAll(".mobile-nav button").forEach(button => {
+            button.classList.toggle("active", button.dataset.page === page);
+        });
+    });
+</script>
+
+</body>
+</html>
